@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Kodlu Ziyaretçi Giriş - Çıkış</title>
+  <style>
+    :root {
+      --mavi: #155e75;
+      --mavi-koyu: #0b3d51;
+      --yesil: #147d64;
+      --turuncu: #b45309;
+      --kenar: #dbe4ea;
+      --yazi: #152b38;
+      --soluk: #5d7180;
+    }
+
+    * { box-sizing: border-box; }
+
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #eaf4f7 0%, #f7fafb 55%, #eef5f1 100%);
+      color: var(--yazi);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.45;
+      overscroll-behavior-y: none;
+    }
+
+    .sar {
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 18px 14px 40px;
+    }
+
+    .ust {
+      text-align: center;
+      margin: 6px 0 18px;
+    }
+
+    .ust .rozet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--mavi);
+      color: #fff;
+      font-size: 26px;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(21, 94, 117, .22);
+    }
+
+    .ust h1 {
+      font-size: 1.32rem;
+      margin: 12px 0 4px;
+      letter-spacing: -.02em;
+    }
+
+    .ust p {
+      margin: 0;
+      color: var(--soluk);
+      font-size: .92rem;
+    }
+
+    .kart {
+      background: #fff;
+      border: 1px solid var(--kenar);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 26px rgba(20, 60, 75, .07);
+      margin-bottom: 16px;
+    }
+
+    .kart.cikis {
+      border: 2px solid var(--yesil);
+      background: linear-gradient(180deg, #f1fbf7 0%, #fff 70%);
+      box-shadow: 0 12px 28px rgba(20, 125, 100, .16);
+    }
+
+    .kart h2 {
+      font-size: 1.12rem;
+      margin: 0 0 10px;
+    }
+
+    .etiket {
+      display: inline-block;
+      font-size: .74rem;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--yesil);
+      background: #ddf3ea;
+      border-radius: 999px;
+      padding: 4px 10px;
+      margin-bottom: 10px;
+    }
+
+    #cikis-ad {
+      font-size: 1.35rem;
+      margin: 0 0 4px;
+      color: var(--mavi-koyu);
+    }
+
+    #cikis-giris {
+      font-weight: 600;
+    }
+
+    .not {
+      color: var(--soluk);
+      font-size: .88rem;
+      margin: 10px 0 14px;
+    }
+
+    .alan {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: .9rem;
+      margin-bottom: 5px;
+    }
+
+    .zorunlu::after {
+      content: " *";
+      color: #b42318;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 12px;
+      font: inherit;
+      font-size: 16px;
+      color: var(--yazi);
+      background: #fff;
+      border: 1px solid #c6d3da;
+      border-radius: 11px;
+      outline: none;
+      appearance: none;
+    }
+
+    textarea { min-height: 76px; resize: vertical; }
+
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath fill='%235d7180' d='M1 1l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 38px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--mavi);
+      box-shadow: 0 0 0 3px rgba(21, 94, 117, .13);
+    }
+
+    input[readonly] {
+      background: #eef4f6;
+      color: var(--mavi-koyu);
+      font-weight: 700;
+    }
+
+    .ipucu {
+      font-size: .8rem;
+      color: var(--soluk);
+      margin: 5px 0 0;
+    }
+
+    .iki {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 520px) {
+      .iki { grid-template-columns: 1fr 1fr; }
+    }
+
+    .imza-kutu {
+      border: 2px dashed #a9c3ce;
+      border-radius: 12px;
+      background: #fff;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #imza-canvas {
+      display: block;
+      width: 100%;
+      height: 170px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .imza-alt {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 7px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 52px;
+      border: 0;
+      border-radius: 12px;
+      font: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 12px 16px;
+      transition: transform .08s ease, opacity .15s ease;
+    }
+
+    .btn:active { transform: translateY(1px); }
+
+    .btn:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+    .btn.ana {
+      background: linear-gradient(180deg, #16788f, var(--mavi));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(21, 94, 117, .22);
+    }
+
+    .btn.cikis-btn {
+      background: linear-gradient(180deg, #189371, var(--yesil));
+      color: #fff;
+      font-size: 1.05rem;
+      min-height: 58px;
+      box-shadow: 0 8px 18px rgba(20, 125, 100, .24);
+    }
+
+    .btn.ikincil {
+      width: auto;
+      min-height: 42px;
+      padding: 8px 14px;
+      background: #eef4f6;
+      color: var(--mavi-koyu);
+      border: 1px solid #c6d3da;
+      font-size: .9rem;
+    }
+
+    .btn.bag {
+      width: auto;
+      background: transparent;
+      color: var(--mavi);
+      min-height: 42px;
+      font-size: .9rem;
+      text-decoration: underline;
+    }
+
+    .mesaj {
+      display: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    .mesaj.goster { display: block; }
+    .mesaj.ok { background: #ddf3ea; color: #0d5f4b; border: 1px solid #a8dfca; }
+    .mesaj.hata { background: #fdecea; color: #912018; border: 1px solid #f3b7b1; }
+    .mesaj.bilgi { background: #e6f2f7; color: #0b3d51; border: 1px solid #b6d7e4; }
+
+    .alt {
+      text-align: center;
+      color: var(--soluk);
+      font-size: .78rem;
+      padding: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <main class="sar">
+    <header class="ust">
+      <div class="rozet" aria-hidden="true">Q</div>
+      <h1>Ziyaretçi Giriş - Çıkış</h1>
+      <p>QR kodunu okutun, imzanızı atın, işleminiz tamamlansın.</p>
+    </header>
+
+    <div id="mesaj" class="mesaj" role="status" aria-live="polite"></div>
+
+    <section id="cikis-paneli" class="kart cikis" hidden>
+      <span class="etiket">İçeride kayıt bulundu</span>
+      <h2 id="cikis-ad">Ziyaretçi</h2>
+      <p class="not">Giriş saati: <span id="cikis-giris">-</span></p>
+      <button id="cikis-btn" class="btn cikis-btn" type="button">Ayrılış Saatini Kaydet (Çıkış Yap)</button>
+      <div style="text-align:center;margin-top:8px">
+        <button id="yeni-giris-btn" class="btn bag" type="button">Yeni giriş formuna dön</button>
+      </div>
+    </section>
+
+    <form id="giris-formu" class="kart" novalidate>
+      <h2>Ziyaretçi Giriş Formu</h2>
+
+      <div class="alan">
+        <label class="zorunlu" for="kart-no">Kart Numarası</label>
+        <input id="kart-no" name="kartNo" type="text" maxlength="64" autocomplete="off"
+               spellcheck="false" list="kart-secenekler" placeholder="Örn. KART-01" required>
+        <datalist id="kart-secenekler"></datalist>
+        <div id="kart-secim-alani">
+          <label for="kart-secim">İçerideki kartlardan seç (isteğe bağlı)</label>
+          <select id="kart-secim">
+            <option value="">Seçiniz veya yukarıya manuel yazınız</option>
+          </select>
+        </div>
+        <p id="kart-ipucu" class="ipucu" hidden>QR kodundan geldiği için kart numarası değiştirilemez.</p>
+      </div>
+
+      <div class="alan">
+        <label class="zorunlu" for="ad-soyad">Adı Soyadı</label>
+        <input id="ad-soyad" name="adSoyad" type="text" maxlength="120" autocomplete="name" placeholder="Ad Soyad" required>
+      </div>
+
+      <div class="iki">
+        <div class="alan">
+          <label class="zorunlu" for="dogum-yili">Doğum Yılı</label>
+          <input id="dogum-yili" name="dogumYili" type="number" inputmode="numeric" min="1900" max="2100"
+                 step="1" placeholder="Örn. 1990" required>
+          <p class="ipucu">Yalnızca 18 yaş ve üzeri ziyaretçiler kaydedilebilir.</p>
+        </div>
+        <div class="alan">
+          <label class="zorunlu" for="bolum">Görüşmek İstediği Bölüm</label>
+          <select id="bolum" name="bolum" required>
+            <option value="">Seçiniz</option>
+            <option>İnsan Kaynakları</option>
+            <option>Müdür / Yönetim</option>
+            <option>Satınalma</option>
+            <option>Depo Sorumlusu</option>
+            <option>İSG Uzmanı</option>
+            <option>İş Yeri Hekimi</option>
+            <option>Muhasebe / Finans</option>
+            <option>Üretim / Sevkiyat</option>
+            <option>Diğer</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="bolum-diger-alani" class="alan" hidden>
+        <label class="zorunlu" for="bolum-diger">Bölüm (Diğer)</label>
+        <input id="bolum-diger" name="bolumDiger" type="text" maxlength="120" placeholder="Lütfen bölümü yazın">
+      </div>
+
+      <div class="iki">
+        <div class="alan">
+          <label class="zorunlu" for="detay">Ziyaret Nedeni / Detay</label>
+          <select id="detay" name="detay" required>
+            <option value="">Seçiniz</option>
+            <option>İş Başvurusu</option>
+            <option>Ziyaret</option>
+            <option>Denetim</option>
+            <option>Aylık Bakım</option>
+            <option>Servis Hizmeti</option>
+            <option>Nakliyeci</option>
+            <option>Toplantı</option>
+            <option>Diğer</option>
+          </select>
+        </div>
+        <div class="alan">
+          <label for="aciklama">Açıklama / Firma / Plaka</label>
+          <input id="aciklama" name="aciklama" type="text" maxlength="300" placeholder="Opsiyonel">
+        </div>
+      </div>
+
+      <div id="detay-diger-alani" class="alan" hidden>
+        <label class="zorunlu" for="detay-diger">Ziyaret detayı (Diğer)</label>
+        <input id="detay-diger" name="detayDiger" type="text" maxlength="120" placeholder="Lütfen nedeni yazın">
+      </div>
+
+      <div class="alan">
+        <label class="zorunlu" for="imza-canvas">Telefondan İmzalama</label>
+        <div class="imza-kutu">
+          <canvas id="imza-canvas" aria-label="İmza alanı. Parmak veya fare ile imza atın."></canvas>
+        </div>
+        <div class="imza-alt">
+          <span id="imza-durum" class="ipucu">İmza atılmadı</span>
+          <button id="imza-temizle" class="btn ikincil" type="button">İmzayı Temizle</button>
+        </div>
+      </div>
+
+      <button id="giris-btn" class="btn ana" type="submit">Girişi Kaydet</button>
+    </form>
+
+    <footer class="alt">Giriş ve çıkış saatleri sunucu tarafından kaydedilir.</footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var QR_KART = '<?= kartNo ?>';
+      var SUNUCU_YILI = Number('<?= yil ?>');
+
+      var form = document.getElementById('giris-formu');
+      var kartInput = document.getElementById('kart-no');
+      var kartSecim = document.getElementById('kart-secim');
+      var kartSecimAlani = document.getElementById('kart-secim-alani');
+      var kartIpucu = document.getElementById('kart-ipucu');
+      var adInput = document.getElementById('ad-soyad');
+      var yilInput = document.getElementById('dogum-yili');
+      var bolum = document.getElementById('bolum');
+      var bolumDigerAlani = document.getElementById('bolum-diger-alani');
+      var bolumDiger = document.getElementById('bolum-diger');
+      var detay = document.getElementById('detay');
+      var detayDigerAlani = document.getElementById('detay-diger-alani');
+      var detayDiger = document.getElementById('detay-diger');
+      var aciklama = document.getElementById('aciklama');
+      var canvas = document.getElementById('imza-canvas');
+      var imzaDurum = document.getElementById('imza-durum');
+      var mesaj = document.getElementById('mesaj');
+      var girisBtn = document.getElementById('giris-btn');
+      var cikisBtn = document.getElementById('cikis-btn');
+      var cikisPaneli = document.getElementById('cikis-paneli');
+      var cikisAd = document.getElementById('cikis-ad');
+      var cikisGiris = document.getElementById('cikis-giris');
+      var kartListesi = document.getElementById('kart-secenekler');
+
+      var ctx = null;
+      var ciziliyor = false;
+      var imzaVar = false;
+      var sonNokta = null;
+      var mesgul = false;
+
+      function mesajGoster(metin, tur) {
+        mesaj.textContent = metin;
+        mesaj.className = 'mesaj goster ' + (tur || 'bilgi');
+      }
+
+      function mesajTemizle() {
+        mesaj.textContent = '';
+        mesaj.className = 'mesaj';
+      }
+
+      function butonKilitle(btn, kapali) {
+        if (!btn) { return; }
+        if (!btn.dataset.etiket) {
+          btn.dataset.etiket = btn.textContent;
+        }
+        btn.disabled = kapali;
+        btn.textContent = kapali ? 'Kaydediliyor...' : btn.dataset.etiket;
+      }
+
+      function islemKilidi(kapali) {
+        mesgul = kapali;
+        butonKilitle(girisBtn, kapali);
+        butonKilitle(cikisBtn, kapali);
+      }
+
+      function canvasHazirla() {
+        var onceki = imzaVar ? canvas.toDataURL('image/png') : '';
+        var oran = Math.max(1, Math.min(window.devicePixelRatio || 1, 3));
+        var genislik = Math.max(280, Math.round(canvas.clientWidth || 320));
+        var yukseklik = 170;
+
+        canvas.width = Math.round(genislik * oran);
+        canvas.height = Math.round(yukseklik * oran);
+        ctx = canvas.getContext('2d');
+        ctx.setTransform(oran, 0, 0, oran, 0, 0);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, genislik, yukseklik);
+        ctx.strokeStyle = '#10243a';
+        ctx.lineWidth = 2.6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (onceki) {
+          var resim = new Image();
+          resim.onload = function () {
+            ctx.drawImage(resim, 0, 0, genislik, yukseklik);
+          };
+          resim.src = onceki;
+        }
+      }
+
+      function noktaAl(e) {
+        var kutu = canvas.getBoundingClientRect();
+        var kaynak = (e.touches && e.touches.length) ? e.touches[0] : e;
+        return {
+          x: (kaynak.clientX - kutu.left) * (canvas.clientWidth / kutu.width),
+          y: (kaynak.clientY - kutu.top) * (canvas.clientHeight / kutu.height)
+        };
+      }
+
+      function cizBasla(e) {
+        if (mesgul) { return; }
+        e.preventDefault();
+        var p = noktaAl(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+        ctx.lineTo(p.x + 0.1, p.y + 0.1);
+        ctx.stroke();
+        sonNokta = p;
+        ciziliyor = true;
+        imzaVar = true;
+        imzaDurum.textContent = 'İmza alındı';
+        imzaDurum.style.color = '#147d64';
+      }
+
+      function cizHareket(e) {
+        if (!ciziliyor || mesgul) { return; }
+        e.preventDefault();
+        var p = noktaAl(e);
+        ctx.beginPath();
+        ctx.moveTo(sonNokta.x, sonNokta.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+        sonNokta = p;
+      }
+
+      function cizBitir(e) {
+        if (e && e.cancelable) { e.preventDefault(); }
+        ciziliyor = false;
+        sonNokta = null;
+      }
+
+      function imzaTemizle() {
+        var genislik = canvas.clientWidth || 320;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, genislik, 170);
+        imzaVar = false;
+        ciziliyor = false;
+        sonNokta = null;
+        imzaDurum.textContent = 'İmza atılmadı';
+        imzaDurum.style.color = '';
+      }
+
+      function kartListesiniDoldur(kayitlar) {
+        kartListesi.textContent = '';
+        kartSecim.textContent = '';
+        var ilk = document.createElement('option');
+        ilk.value = '';
+        ilk.textContent = 'Seçiniz veya yukarıya manuel yazınız';
+        kartSecim.appendChild(ilk);
+
+        (kayitlar || []).forEach(function (kayit) {
+          var secenek = document.createElement('option');
+          secenek.value = kayit.kartNo;
+          secenek.textContent = kayit.kartNo + ' - ' + kayit.adSoyad;
+          kartSecim.appendChild(secenek);
+
+          var oneri = document.createElement('option');
+          oneri.value = kayit.kartNo;
+          kartListesi.appendChild(oneri);
+        });
+      }
+
+      function cikisPaneliniGoster(kayit) {
+        cikisAd.textContent = kayit.adSoyad || 'Ziyaretçi';
+        cikisGiris.textContent = kayit.girisTarihi || '-';
+        cikisPaneli.hidden = false;
+        form.hidden = true;
+        mesajGoster('Bu kart için içeride bir kayıt var. Çıkış yapmak için yeşil butonu kullanın.', 'bilgi');
+        cikisPaneli.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function girisFormunuGoster() {
+        cikisPaneli.hidden = true;
+        form.hidden = false;
+      }
+
+      function dogrula() {
+        mesajTemizle();
+        if (!kartInput.value.trim()) {
+          return 'Kart numarası zorunludur.';
+        }
+        if (!adInput.value.trim()) {
+          return 'Adı Soyadı alanı zorunludur.';
+        }
+
+        var yilMetin = yilInput.value.trim();
+        if (!/^\d{4}$/.test(yilMetin)) {
+          return 'Doğum yılı 4 haneli sayı olmalıdır (örn. 1990).';
+        }
+        var buYil = isFinite(SUNUCU_YILI) && SUNUCU_YILI > 1900
+          ? SUNUCU_YILI
+          : new Date().getFullYear();
+        if (Number(yilMetin) < 1900 || Number(yilMetin) > buYil) {
+          return 'Doğum yılı 1900 ile ' + buYil + ' arasında olmalıdır.';
+        }
+        if (buYil - Number(yilMetin) < 18) {
+          return '18 yaşından küçük ziyaretçiler kaydedilemez. Doğum yılınızı kontrol edin.';
+        }
+
+        if (!bolum.value) {
+          return 'Görüşmek istediğiniz bölümü seçin.';
+        }
+        if (bolum.value === 'Diğer' && !bolumDiger.value.trim()) {
+          return '"Diğer" bölümü seçildiği için bölüm adını yazın.';
+        }
+        if (!detay.value) {
+          return 'Ziyaret nedenini seçin.';
+        }
+        if (detay.value === 'Diğer' && !detayDiger.value.trim()) {
+          return '"Diğer" nedeni seçildiği için açıklama yazın.';
+        }
+        if (!imzaVar) {
+          return 'İmza alanına parmağınızla veya fare ile imza atmanız gerekir.';
+        }
+        return '';
+      }
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (mesgul) { return; }
+
+        var hata = dogrula();
+        if (hata) {
+          mesajGoster(hata, 'hata');
+          return;
+        }
+
+        islemKilidi(true);
+        var veri = {
+          kartNo: kartInput.value,
+          adSoyad: adInput.value,
+          dogumYili: yilInput.value,
+          bolum: bolum.value,
+          bolumDiger: bolumDiger.value,
+          detay: detay.value,
+          detayDiger: detayDiger.value,
+          aciklama: aciklama.value,
+          imza: canvas.toDataURL('image/png')
+        };
+
+        google.script.run
+          .withSuccessHandler(function (sonuc) {
+            islemKilidi(false);
+            if (sonuc && sonuc.ok) {
+              mesajTemizle();
+              form.reset();
+              imzaTemizle();
+              bolumDigerAlani.hidden = true;
+              detayDigerAlani.hidden = true;
+              kartInput.value = sonuc.kartNo || QR_KART;
+              cikisPaneliniGoster({
+                adSoyad: sonuc.adSoyad,
+                girisTarihi: sonuc.girisSaati
+              });
+            } else {
+              mesajGoster((sonuc && sonuc.message) || 'Giriş kaydedilemedi.', 'hata');
+            }
+          })
+          .withFailureHandler(function (err) {
+            islemKilidi(false);
+            mesajGoster((err && err.message) || String(err), 'hata');
+          })
+          .girisKaydet(veri);
+      });
+
+      cikisBtn.addEventListener('click', function () {
+        if (mesgul) { return; }
+        var kart = QR_KART || kartInput.value.trim();
+        if (!kart) {
+          mesajGoster('Çıkış için kart numarası gereklidir.', 'hata');
+          return;
+        }
+        mesajTemizle();
+        islemKilidi(true);
+        google.script.run
+          .withSuccessHandler(function (sonuc) {
+            islemKilidi(false);
+            if (sonuc && sonuc.ok) {
+              mesajGoster(sonuc.message + ' - Çıkış: ' + sonuc.cikisSaati, 'ok');
+              girisFormunuGoster();
+              kartInput.value = QR_KART || '';
+              kartSecim.value = '';
+              google.script.run
+                .withSuccessHandler(kartListesiniDoldur)
+                .iceridekileriGetir();
+            } else {
+              mesajGoster((sonuc && sonuc.message) || 'Çıkış kaydedilemedi.', 'hata');
+            }
+          })
+          .withFailureHandler(function (err) {
+            islemKilidi(false);
+            mesajGoster((err && err.message) || String(err), 'hata');
+          })
+          .cikisYap(kart);
+      });
+
+      document.getElementById('yeni-giris-btn').addEventListener('click', function () {
+        mesajTemizle();
+        girisFormunuGoster();
+      });
+
+      document.getElementById('imza-temizle').addEventListener('click', imzaTemizle);
+
+      bolum.addEventListener('change', function () {
+        bolumDigerAlani.hidden = bolum.value !== 'Diğer';
+        if (bolum.value !== 'Diğer') { bolumDiger.value = ''; }
+      });
+
+      detay.addEventListener('change', function () {
+        detayDigerAlani.hidden = detay.value !== 'Diğer';
+        if (detay.value !== 'Diğer') { detayDiger.value = ''; }
+      });
+
+      kartSecim.addEventListener('change', function () {
+        if (!kartSecim.value) { return; }
+        kartInput.value = kartSecim.value;
+        google.script.run
+          .withSuccessHandler(function (kayitlar) {
+            if (kayitlar && kayitlar.length) {
+              cikisPaneliniGoster(kayitlar[0]);
+            }
+          })
+          .withFailureHandler(function (err) {
+            mesajGoster((err && err.message) || String(err), 'hata');
+          })
+          .iceridekileriGetir(kartSecim.value);
+      });
+
+      kartInput.addEventListener('change', function () {
+        if (!kartInput.value.trim() || QR_KART) { return; }
+        google.script.run
+          .withSuccessHandler(function (kayitlar) {
+            if (kayitlar && kayitlar.length) {
+              cikisPaneliniGoster(kayitlar[0]);
+            }
+          })
+          .withFailureHandler(function (err) {
+            mesajGoster((err && err.message) || String(err), 'hata');
+          })
+          .iceridekileriGetir(kartInput.value);
+      });
+
+      canvas.addEventListener('touchstart', cizBasla, { passive: false });
+      canvas.addEventListener('touchmove', cizHareket, { passive: false });
+      canvas.addEventListener('touchend', cizBitir, { passive: false });
+      canvas.addEventListener('touchcancel', cizBitir, { passive: false });
+      canvas.addEventListener('mousedown', cizBasla);
+      canvas.addEventListener('mousemove', cizHareket);
+      window.addEventListener('mouseup', cizBitir);
+
+      var yenidenCizZamanlayici = null;
+      window.addEventListener('resize', function () {
+        clearTimeout(yenidenCizZamanlayici);
+        yenidenCizZamanlayici = setTimeout(canvasHazirla, 180);
+      });
+
+      canvasHazirla();
+
+      if (QR_KART) {
+        kartInput.value = QR_KART;
+        kartInput.readOnly = true;
+        kartSecimAlani.hidden = true;
+        kartIpucu.hidden = false;
+        google.script.run
+          .withSuccessHandler(function (kayitlar) {
+            if (kayitlar && kayitlar.length) {
+              cikisPaneliniGoster(kayitlar[0]);
+            }
+          })
+          .withFailureHandler(function (err) {
+            mesajGoster((err && err.message) || String(err), 'hata');
+          })
+          .iceridekileriGetir(QR_KART);
+      } else {
+        google.script.run
+          .withSuccessHandler(kartListesiniDoldur)
+          .withFailureHandler(function (err) {
+            mesajGoster((err && err.message) || String(err), 'hata');
+          })
+          .iceridekileriGetir();
+      }
+    })();
+  </script>
+</body>
+</html>
